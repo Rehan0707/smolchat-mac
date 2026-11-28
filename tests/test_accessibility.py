@@ -67,6 +67,12 @@ def test_model_library_qml_loads_cleanly(qml_engine):
     assert comp.errors() == []
 
 
+def test_about_qml_loads_cleanly(qml_engine):
+    """Verify about.qml loads without any compilation errors."""
+    comp = QQmlComponent(qml_engine, QUrl.fromLocalFile(str(UI_DIR / "about.qml")))
+    assert comp.errors() == []
+
+
 def test_main_qml_loads_cleanly(qml_engine):
     """Verify main.qml loads without any compilation errors."""
     comp = QQmlComponent(qml_engine, QUrl.fromLocalFile(str(UI_DIR / "main.qml")))

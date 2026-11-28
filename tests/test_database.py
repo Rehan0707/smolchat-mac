@@ -35,8 +35,13 @@ def test_messages_round_trip_and_touch_conversation(db):
 
     db.update_message(m.id, "Hi there!", metadata={"tokens": 3})
     assert db.messages(conv.id)[1].content == "Hi there!"
+    fetched = db.get_message(m.id)
+    assert fetched is not None
+    assert fetched.content == "Hi there!"
+    assert fetched.role == "assistant"
     db.delete_message(m.id)
     assert db.count_messages(conv.id) == 1
+    assert db.get_message(m.id) is None
 
 
 def test_rename_model_selection_and_delete_cascade(db):

@@ -565,6 +565,34 @@ class TestDeleteConversation:
         # File outside attachments folder must NOT be deleted
         assert external_file.exists()
 
+    def test_delete_message_removes_from_db_and_model(self, initialized_backend):
+        backend, _ = initialized_backend
+        conv = backend.db.create_conversation("Delete Msg Test")
+        m1 = backend.db.add_message(conv.id, "user", "Hello")
+        m2 = backend.db.add_message(conv.id, "assistant", "World")
+        backend.openConversation(conv.id)
+        assert backend.messages.count == 2
+
+        backend.deleteMessage(m1.id)
+        assert backend.messages.count == 1
+        assert backend.db.get_message(m1.id) is None
+        assert backend.db.get_message(m2.id) is not None
+
+    def test_delete_message_cleans_attachment(self, initialized_backend):
+        backend, _ = initialized_backend
+        att_dir = backend.paths.attachments
+        att_file = att_dir / "msg_image.png"
+        att_file.write_bytes(b"image data")
+
+        conv = backend.db.create_conversation("Delete Msg Attachment")
+        m = backend.db.add_message(conv.id, "user", "Image msg", metadata={"images": [str(att_file)]})
+        backend.openConversation(conv.id)
+        assert att_file.exists()
+
+        backend.deleteMessage(m.id)
+        assert not att_file.exists()
+        assert backend.db.get_message(m.id) is None
+
 
 class TestDeleteBlockersAndModel:
     """Test deleteBlocker and deleteModel behaviors."""

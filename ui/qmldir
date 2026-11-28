@@ -5,3 +5,4 @@ Sidebar 1.0 sidebar.qml
 ChatView 1.0 chat.qml
 ModelLibrary 1.0 model_library.qml
 SettingsDialog 1.0 settings.qml
+AboutDialog 1.0 about.qml

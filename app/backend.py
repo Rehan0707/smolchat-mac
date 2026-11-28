@@ -669,6 +669,24 @@ class Backend(QObject):
             self.newChat()
         self.reload_conversations()
 
+    @Slot(int)
+    def deleteMessage(self, message_id: int) -> None:  # noqa: N802
+        if not self._conversation or self.is_generating:
+            return
+        msg = self.db.get_message(message_id)
+        if msg and msg.conversation_id == self._conversation.id:
+            for p in msg.metadata.get("images", []):
+                try:
+                    if Path(p).is_relative_to(self.paths.attachments):
+                        Path(p).unlink(missing_ok=True)
+                except Exception:
+                    pass
+            self.db.delete_message(message_id)
+            row = self.messages.find("id", message_id)
+            if row is not None and row >= 0:
+                self.messages.remove(row)
+            self.toast.emit("Message deleted", "info")
+
     @Slot(str, str, str, result=bool)
     def exportConversation(  # noqa: N802
         self, conversation_id: str, file_path: str, fmt: str

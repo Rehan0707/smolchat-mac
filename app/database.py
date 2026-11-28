@@ -264,6 +264,23 @@ class ChatDatabase:
         with self._lock, self._conn:
             self._conn.execute("DELETE FROM messages WHERE id = ?", (message_id,))
 
+    def get_message(self, message_id: int) -> Message | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM messages WHERE id = ?", (message_id,)
+            ).fetchone()
+        if not row:
+            return None
+        return Message(
+            row["id"],
+            row["conversation_id"],
+            row["role"],
+            row["content"],
+            row["created_at"],
+            row["model_id"],
+            json.loads(row["metadata"] or "{}"),
+        )
+
     def messages(self, conversation_id: str) -> list[Message]:
         with self._lock:
             rows = self._conn.execute(

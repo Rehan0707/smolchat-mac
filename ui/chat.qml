@@ -729,6 +729,63 @@ Item {
                     }
                 }
             }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        if (msg.isUser) {
+                            userContextMenu.popup()
+                        } else if (!msg.streaming && msg.content !== "") {
+                            assistantContextMenu.popup()
+                        }
+                    }
+                }
+            }
+
+            C.MenuStyled {
+                id: userContextMenu
+                C.MenuItemStyled {
+                    text: "Copy Prompt"
+                    iconName: "copy"
+                    onTriggered: backend.copyText(msg.content)
+                }
+                C.MenuSeparatorStyled {}
+                C.MenuItemStyled {
+                    text: "Delete Message"
+                    iconName: "trash"
+                    destructive: true
+                    onTriggered: backend.deleteMessage(msg.id)
+                }
+            }
+
+            C.MenuStyled {
+                id: assistantContextMenu
+                C.MenuItemStyled {
+                    text: "Copy Message"
+                    iconName: "copy"
+                    onTriggered: backend.copyText(msg.content)
+                }
+                C.MenuItemStyled {
+                    text: "Copy as Markdown"
+                    iconName: "code"
+                    onTriggered: backend.copyText(msg.content)
+                }
+                C.MenuItemStyled {
+                    visible: msg.isLast && !backend.isGenerating
+                    text: "Regenerate Response"
+                    iconName: "refresh"
+                    onTriggered: backend.regenerate()
+                }
+                C.MenuSeparatorStyled {}
+                C.MenuItemStyled {
+                    text: "Delete Message"
+                    iconName: "trash"
+                    destructive: true
+                    onTriggered: backend.deleteMessage(msg.id)
+                }
+            }
         }
     }
 
@@ -857,6 +914,23 @@ Item {
                 selectionColor: Theme.brand
                 font.family: Theme.monoFamily
                 font.pixelSize: Theme.fontSm + 1
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.RightButton) codeContextMenu.popup()
+                }
+            }
+
+            C.MenuStyled {
+                id: codeContextMenu
+                C.MenuItemStyled {
+                    text: "Copy Code"
+                    iconName: "copy"
+                    onTriggered: backend.copyText(codeText.selectedText ? codeText.selectedText : seg.text)
+                }
             }
         }
     }

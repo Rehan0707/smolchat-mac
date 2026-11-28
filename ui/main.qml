@@ -19,10 +19,6 @@ ApplicationWindow {
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
     // We lay out around the title bar ourselves (Theme.titleBarHeight), so
     // opt out of the automatic safe-area padding.
-    topPadding: 0
-    leftPadding: 0
-    rightPadding: 0
-    bottomPadding: 0
 
     menuBar: MenuBar {
         Menu {
@@ -140,6 +136,11 @@ ApplicationWindow {
         Menu {
             title: qsTr("&Help")
             Action {
+                text: qsTr("About SmolChat")
+                onTriggered: aboutDialog.open()
+            }
+            MenuSeparator {}
+            Action {
                 text: qsTr("SmolChat Documentation")
                 onTriggered: Qt.openUrlExternally("https://github.com/smollabs/smolchat-mac#readme")
             }
@@ -166,6 +167,7 @@ ApplicationWindow {
 
     function openLibraryPanel() { openLibrary("all") }
     function openSettingsPanel() { settingsDialog.open() }
+    function openAboutPanel() { aboutDialog.open() }
 
     function openLibrary(filter) {
         library.filter = filter || "all"
@@ -246,6 +248,7 @@ ApplicationWindow {
         onOpenLibrary: window.openLibrary("all")
         onAppearanceChange: (key, value) => window.setAppearance(key, value)
     }
+    AboutDialog { id: aboutDialog }
 
     // ------------------------------------------------------------- toast
     Rectangle {
